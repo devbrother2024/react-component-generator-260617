@@ -673,6 +673,42 @@
   white-space: pre-wrap;
 }
 
+.viewport-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-viewport {
+  height: 28px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 650;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.btn-viewport:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.btn-viewport--active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.preview-stage {
+  transition: max-width 0.25s ease;
+}
+
 .btn-copy {
   background: var(--text);
   border-color: var(--text);
