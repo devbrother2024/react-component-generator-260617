@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
 import type { GeneratedComponent, Provider } from '../types';
+import { useStorage } from './useLocalStorage';
+import { STORAGE_KEYS, MAX_STORED_COMPONENTS } from '../constants/storage';
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
@@ -10,8 +12,31 @@ interface UseComponentGeneratorReturn {
   clearAll: () => void;
 }
 
+function reviveComponents(raw: unknown): GeneratedComponent[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> =>
+      item !== null && typeof item === 'object',
+    )
+    .map((item) => ({
+      id: String(item.id ?? ''),
+      prompt: String(item.prompt ?? ''),
+      code: String(item.code ?? ''),
+      createdAt: typeof item.createdAt === 'string'
+        ? new Date(item.createdAt)
+        : new Date(),
+    }))
+    .filter((c) => c.id && c.prompt && c.code);
+}
+
+const EMPTY_COMPONENTS: GeneratedComponent[] = [];
+
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = useStorage<GeneratedComponent[]>(
+    STORAGE_KEYS.COMPONENTS,
+    EMPTY_COMPONENTS,
+    { storage: 'local', reviver: reviveComponents },
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,22 +64,22 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
         createdAt: new Date(),
       };
 
-      setComponents((prev) => [newComponent, ...prev]);
+      setComponents((prev) => [newComponent, ...prev].slice(0, MAX_STORED_COMPONENTS));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
       setError(message);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [setComponents]);
 
   const removeComponent = useCallback((id: string) => {
     setComponents((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [setComponents]);
 
   const clearAll = useCallback(() => {
-    setComponents([]);
-  }, []);
+    setComponents(EMPTY_COMPONENTS);
+  }, [setComponents]);
 
   return { components, isLoading, error, generate, removeComponent, clearAll };
 }

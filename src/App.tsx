@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { useStorage } from './hooks/useLocalStorage';
+import { STORAGE_KEYS } from './constants/storage';
 import type { Provider } from './types';
 import './App.css';
 
@@ -11,9 +13,9 @@ const PROVIDER_CONFIG = {
 } as const;
 
 function App() {
-  const [apiKey, setApiKey] = useState('');
+  const [provider, setProvider] = useStorage<Provider>(STORAGE_KEYS.PROVIDER, 'google');
+  const [apiKey, setApiKey] = useStorage<string>(STORAGE_KEYS.API_KEY, '', { storage: 'session' });
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
